@@ -65,9 +65,22 @@ export default defineType({
     defineField({
       name: 'introduction',
       title: 'Introduction / Bio',
-      type: 'text',
-      rows: 10,
-      description: 'Paragraphs separated by single newlines (preserves legacy format).',
+      type: 'object',
+      description: 'Bio in English and German. Paragraphs separated by single newlines (preserves legacy format).',
+      fields: [
+        defineField({
+          name: 'en',
+          title: 'English',
+          type: 'text',
+          rows: 10,
+        }),
+        defineField({
+          name: 'de',
+          title: 'Deutsch',
+          type: 'text',
+          rows: 10,
+        }),
+      ],
     }),
     defineField({
       name: 'memberships',
