@@ -5,4 +5,5 @@ export default defineCliConfig({
     projectId: 'no8n13uj',
     dataset: 'production',
   },
+  studioHost: 'hiu-cms',
 })
