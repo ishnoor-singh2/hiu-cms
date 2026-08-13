@@ -19,11 +19,8 @@ const inlineImage = {
       title: 'Alternative text',
       description: 'Important for SEO and accessibility',
     },
-    {
-      name: 'caption',
-      type: 'string',
-      title: 'Caption',
-    },
+    // No caption here: the website does not render inline images from
+    // rich text, so a caption field would never be shown to visitors.
   ],
   preview: {
     select: { title: 'alt', subtitle: 'url' },
@@ -170,8 +167,13 @@ export default defineType({
         },
         {
           name: 'caption',
-          type: 'string',
+          type: 'object',
           title: 'Caption',
+          description: 'Visible caption / photo credit, shown below the image',
+          fields: [
+            { name: 'en', title: 'English', type: 'string' },
+            { name: 'de', title: 'Deutsch', type: 'string' },
+          ],
         },
       ],
     }),
@@ -197,11 +199,8 @@ export default defineType({
               type: 'string',
               title: 'Alternative Text',
             },
-            {
-              name: 'caption',
-              type: 'string',
-              title: 'Caption',
-            },
+            // No caption here: the website only shows captions on the
+            // featured image of the article page, not on gallery images.
           ],
           preview: {
             select: { title: 'alt', subtitle: 'url' },
