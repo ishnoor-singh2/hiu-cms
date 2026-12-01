@@ -1,18 +1,5 @@
 import { defineField, defineType } from 'sanity'
-
-// Stable category keys used by the frontend to resolve i18n labels
-// (must match the keys in messages/{en,de}.json → aboutUniversityTeam.categories.*)
-const CATEGORY_KEYS = [
-  'praesidium',
-  'geschaeftsfuehrung',
-  'headOfDepartments',
-  'research',
-  'programDirectors',
-  'faculty',
-  'centralAdmin',
-  'studyCenters',
-  'equalOpportunities',
-] as const
+import { teamCategories } from './teamCategoryOrder'
 
 const STUDY_CENTER_LABELS = ['Berlin', 'Hamburg', 'München', 'Stuttgart'] as const
 
@@ -37,10 +24,20 @@ export default defineType({
     }),
     defineField({
       name: 'role',
-      title: 'Default Role',
+      title: 'Existing Default Role (shared fallback)',
       type: 'string',
-      description:
-        'Canonical role label (e.g. "Präsidentin"). May be overridden per-category in the memberships list below.',
+      hidden: ({value}) => value === undefined,
+      description: 'Used in both languages until a localized title is entered.',
+    }),
+    defineField({
+      name: 'roleDe',
+      title: 'Default Role (German)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'roleEn',
+      title: 'Default Role (English)',
+      type: 'string',
     }),
     defineField({
       name: 'phone',
@@ -99,7 +96,7 @@ export default defineType({
               type: 'string',
               validation: (Rule) => Rule.required(),
               options: {
-                list: CATEGORY_KEYS.map((k) => ({ title: k, value: k })),
+                list: teamCategories,
                 layout: 'dropdown',
               },
             },
@@ -113,10 +110,20 @@ export default defineType({
             },
             {
               name: 'roleOverride',
-              title: 'Role Override',
+              title: 'Existing Role Override (shared fallback)',
               type: 'string',
-              description:
-                'Optional. If set, this label is shown instead of the default role for this category.',
+              hidden: ({value}) => value === undefined,
+              description: 'Used in both languages until a localized title is entered.',
+            },
+            {
+              name: 'roleOverrideDe',
+              title: 'Role Override (German)',
+              type: 'string',
+            },
+            {
+              name: 'roleOverrideEn',
+              title: 'Role Override (English)',
+              type: 'string',
             },
             {
               name: 'order',
@@ -130,13 +137,16 @@ export default defineType({
             select: {
               category: 'category',
               sub: 'subcategory',
+              roleDe: 'roleOverrideDe',
+              roleEn: 'roleOverrideEn',
               role: 'roleOverride',
               order: 'order',
             },
-            prepare({ category, sub, role, order }) {
+            prepare({ category, sub, roleDe, roleEn, role, order }) {
+              const displayRole = roleDe || roleEn || role
               return {
                 title: [category, sub].filter(Boolean).join(' / '),
-                subtitle: [role && `role: ${role}`, `order: ${order}`].filter(Boolean).join(' · '),
+                subtitle: [displayRole && `role: ${displayRole}`, `order: ${order}`].filter(Boolean).join(' · '),
               }
             },
           },
@@ -145,9 +155,9 @@ export default defineType({
     }),
   ],
   preview: {
-    select: { title: 'name', subtitle: 'role', mediaUrl: 'image.url' },
-    prepare({ title, subtitle }) {
-      return { title: title || 'Untitled', subtitle }
+    select: { title: 'name', roleDe: 'roleDe', roleEn: 'roleEn', role: 'role' },
+    prepare({ title, roleDe, roleEn, role }) {
+      return { title: title || 'Untitled', subtitle: roleDe || roleEn || role }
     },
   },
 })
