@@ -125,7 +125,7 @@ export default defineType({
       name: 'content',
       title: 'Content',
       type: 'object',
-      description: 'Full article content with rich text formatting',
+      description: 'Full article content with rich text formatting. Email addresses and full URLs starting with https:// or http:// are clickable on the website.',
       validation: (Rule) => Rule.required(),
       fields: [
         defineField({
